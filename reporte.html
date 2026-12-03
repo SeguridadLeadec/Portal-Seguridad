@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte de condición | Safety Management</title><style>
+:root{--navy:#09265f;--green:#f47721;--bg:#f5f7fb;--ink:#243247;--muted:#68778b;--line:#e3e7ef}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Segoe UI,Arial,sans-serif;color:var(--ink)}main{max-width:760px;margin:28px auto;padding:0 16px}.top{background:linear-gradient(110deg,#09265f 0%,#123879 62%,#f47721 100%);color:#fff;border-radius:20px;padding:24px}.top a{color:#c7ead9;text-decoration:none;font-size:13px}.top h1{margin:14px 0 6px;font-size:27px}.top p{margin:0;color:#d5e2e8;font-size:14px;line-height:1.5}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:16px;box-shadow:0 6px 22px #17354b09}.card p{font-size:14px;line-height:1.65;color:#536879}.btn{display:block;text-align:center;background:var(--green);color:white;border:0;border-radius:11px;padding:14px 18px;font-weight:800;width:100%;font-size:14px;text-decoration:none;margin-top:18px}.hint{font-size:12px!important;color:var(--muted)!important}.contact{background:#fff3e8;border:1px solid #f4c69f;border-radius:12px;padding:15px;margin-top:16px}.contact strong{color:#a64e08}@media(max-width:560px){main{margin:14px auto}.card{padding:17px}}
+
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden}
+.top .hero-copy{position:relative;z-index:1;max-width:78%}
+</style></head><body><main><header class="top"><div class="hero-copy"><a href="index.html">← Volver al portal</a><h1>Reporte de condición</h1><p>Ayúdanos a identificar condiciones inseguras y oportunidades de mejora.</p></div></header>
+<section class="card"><p>Para registrar una condición, abre el formulario oficial mediante el botón. Completa la ubicación y describe claramente lo que observaste.</p><p><strong>Recuerda:</strong> este apartado debe utilizarse para levantar el reporte. Si tienes fotografías, compártelas directamente con Seguridad por el canal de contacto indicado en tu planta.</p><a class="btn" id="formLink" href="#" target="_blank" rel="noopener">ABRIR FORMULARIO DE REPORTE ↗</a><p class="hint" id="setupNote">El formulario se abrirá en una pestaña nueva.</p>
+<div class="contact"><strong>¿Qué enlace necesitamos?</strong><p style="margin:7px 0 0">El formulario oficial de Microsoft Forms está configurado en el botón de arriba.</p></div></section></main>
+<script>
+// Sustituir el valor por el enlace para RESPONDER el formulario (por ejemplo, forms.gle/... o forms.office.com/...).
+const FORM_RESPONDER_URL = "https://forms.cloud.microsoft/e/TwbuYgNmTB";
+const link = document.getElementById('formLink');
+const note = document.getElementById('setupNote');
+if (FORM_RESPONDER_URL.trim()) { link.href = FORM_RESPONDER_URL; note.textContent = 'El formulario se abrirá en una pestaña nueva.'; }
+else { link.addEventListener('click', event => { event.preventDefault(); alert('El enlace para responder el formulario aún no está configurado.'); }); }
+</script></body></html>

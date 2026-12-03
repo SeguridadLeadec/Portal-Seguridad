@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seguimiento | Safety Management</title><style>
+:root{--navy:#09265f;--green:#f47721;--bg:#f5f7fb;--ink:#243247;--muted:#68778b;--line:#e3e7ef}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Segoe UI,Arial,sans-serif;color:var(--ink)}main{max-width:900px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(110deg,#09265f 0%,#123879 62%,#f47721 100%);color:white;border-radius:19px;padding:23px}.hero a{color:#c7ead9;text-decoration:none;font-size:13px}.hero h1{margin:13px 0 6px}.hero p{color:#d5e2e8;font-size:14px;line-height:1.5;margin:0}.intro,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:15px}.intro{font-size:13px;line-height:1.6;color:#536879}.panel h2{font-size:17px;margin:0 0 8px}.panel p,.panel li{font-size:13px;line-height:1.65;color:#536879}.panel ol{padding-left:20px}.stage{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.dot{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffe4ce;color:#a64e08;font-weight:800}.stage strong{display:block;font-size:13px;color:var(--ink)}.stage span{font-size:12px;color:#61717d}.notice{margin-top:15px;border:1px dashed #cbd8df;background:#fff;border-radius:15px;padding:17px;color:#71808d;font-size:12px;line-height:1.6}
+
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden}
+.hero .hero-copy{position:relative;z-index:1;max-width:78%}
+</style></head><body><main><header class="hero"><div class="hero-copy"><a href="index.html">← Volver al portal</a><h1>Seguimiento de condiciones</h1><p>Consulta las actualizaciones que Seguridad autorice publicar sobre la atención de condiciones reportadas.</p></div></header>
+<section class="intro"><strong>¿Para qué sirve esta sección?</strong><br>Este espacio es para comunicar el avance general de los reportes: recepción, revisión, evaluación de propuestas, implementación y verificación. No es el medio para levantar un reporte nuevo; para eso utiliza «Reporte de condición» o el código QR.</section>
+<section class="panel"><h2>Etapas del seguimiento</h2>
+<div class="stage"><div class="dot">1</div><div><strong>Registrado</strong><span>El reporte fue recibido y documentado por Seguridad.</span></div></div>
+<div class="stage"><div class="dot">2</div><div><strong>En revisión con Toyota</strong><span>Se verifica la condición y se revisan las alternativas de solución en la junta correspondiente.</span></div></div>
+<div class="stage"><div class="dot">3</div><div><strong>Evaluación de cotización (cuando aplique)</strong><span>Se revisa la propuesta económica y se gestiona su validación antes de implementar.</span></div></div>
+<div class="stage"><div class="dot">4</div><div><strong>En implementación</strong><span>Se ejecuta la solución acordada y aprobada.</span></div></div>
+<div class="stage"><div class="dot">5</div><div><strong>Verificación y cierre</strong><span>Seguridad comprueba que la acción funcione y que la condición haya sido atendida.</span></div></div>
+</section>
+<section class="panel"><h2>¿Cómo identificaremos cada caso?</h2><p>Podemos asignar un folio a cada reporte para organizar internamente su seguimiento y, si se decide, mostrarlo en las actualizaciones públicas. El folio no tiene que generarlo el formulario: puede asignarse después en la hoja de respuestas o en un registro de control de Seguridad.</p><p>En esta sección se publicarán únicamente el folio, una descripción general, la etapa actual y los avances que Seguridad autorice. No se mostrarán nombres, teléfonos, detalles sensibles ni documentos internos.</p></section>
+<section class="panel updates-panel">
+<h2>Actualizaciones de condiciones reportadas</h2>
+<p>Consulta aquí los casos que cuentan con información nueva autorizada por Seguridad.</p>
+<div id="updatesList" class="updates-list"></div>
+</section>
+<div class="notice"><strong>Esta versión es informativa:</strong> todavía no consulta automáticamente la hoja de respuestas ni actualiza los estados en tiempo real. Seguridad deberá publicar aquí las actualizaciones aprobadas, o más adelante conectar una fuente de datos pública y separada de los registros internos.</div>
+</main>
+<style>
+.updates-panel{margin-top:15px}.updates-list{display:grid;gap:13px;margin-top:14px}.update-card{border:1px solid #e3e7ef;border-left:5px solid #f47721;border-radius:12px;padding:15px;background:#fff}.update-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.priority{background:#fff0e5;color:#a64e08;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:800}.update-card h3{font-size:15px;color:#09265f;margin:7px 0 10px;line-height:1.45}.update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.update-field{font-size:12px;line-height:1.5;color:#536879}.update-field strong{display:block;color:#243247;font-size:11px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}.update-note{background:#f3f6fa;border-radius:9px;padding:11px;margin-top:12px;font-size:13px;line-height:1.6;color:#34465c}.update-note strong{display:block;color:#09265f;margin-bottom:3px}.update-date{font-size:11px;color:#68778b}.no-updates{font-size:13px;color:#68778b;padding:12px;background:#f5f7fb;border-radius:9px}@media(max-width:600px){.update-grid{grid-template-columns:1fr}}
+</style>
+<script>
+// Para publicar otra condición, agrega un nuevo objeto dentro de la lista actualizaciones.
+const actualizaciones = [
+  {
+    prioridad: 1,
+    reportadoPor: 'Luis Olvera',
+    descripcion: 'Dificultad para subir tambos llenos en bases de contención en el área de CAB II; los asociados deben agacharse con el diablito para alcanzar la altura de la base.',
+    impacto: 'Seguridad',
+    tipoSolucion: 'Acción correctiva',
+    descripcionSolucion: 'Crear una rampa que se cambie de lugar para facilitar subir y bajar tambos.',
+    areaResponsable: 'Especialista',
+    responsable: 'Sion Lugo',
+    inicio: '01/10/2026',
+    actualizacion: 'Se debe revisar la primera pieza que se realice para verificar que no haya complicaciones ergonómicas.'
+  }
+];
+function escaparHTML(valor){return String(valor ?? '').replace(/[&<>"']/g, caracter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[caracter]));}
+function publicarActualizaciones(){
+  const contenedor=document.getElementById('updatesList');
+  contenedor.innerHTML=actualizaciones.map(caso=>`
+    <article class="update-card">
+      <div class="update-head"><span class="priority">PRIORIDAD ${escaparHTML(caso.prioridad)}</span><span class="update-date">Inicio: ${escaparHTML(caso.inicio)}</span></div>
+      <h3>${escaparHTML(caso.descripcion)}</h3>
+      <div class="update-grid">
+        <div class="update-field"><strong>Reportado por</strong>${escaparHTML(caso.reportadoPor)}</div>
+        <div class="update-field"><strong>Impacto</strong>${escaparHTML(caso.impacto)}</div>
+        <div class="update-field"><strong>Tipo de solución</strong>${escaparHTML(caso.tipoSolucion)}</div>
+        <div class="update-field"><strong>Área responsable</strong>${escaparHTML(caso.areaResponsable)}</div>
+        <div class="update-field"><strong>Responsable</strong>${escaparHTML(caso.responsable)}</div>
+        <div class="update-field"><strong>Solución propuesta</strong>${escaparHTML(caso.descripcionSolucion)}</div>
+      </div>
+      <div class="update-note"><strong>Última actualización</strong>${escaparHTML(caso.actualizacion)}</div>
+    </article>`).join('');
+}
+publicarActualizaciones();
+</script>
+</body></html>
