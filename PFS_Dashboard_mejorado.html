@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFS Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#09265f;--blue:#f47721;--bg:#f5f7fb;--ink:#243247}
+body{background:var(--bg);padding:24px;color:var(--ink);font-family:Arial,sans-serif}
+.container-fluid{max-width:1800px}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;background:linear-gradient(110deg,#09265f 0%,#123879 68%,#f47721 100%);padding:20px 24px;border-radius:18px;color:#fff;box-shadow:0 8px 22px #09265f1c}
+.page-head h2{color:#fff}.page-head .sub{color:#e3eaf7}
+h2{font-weight:700;color:var(--navy);margin:0}
+.sub{color:#66758a;font-size:.92rem;margin-top:5px}
+.card{border:0;border-radius:12px;box-shadow:0 3px 14px #20344d12;margin-bottom:16px}
+.metric-label{color:#68778b;font-size:.85rem;font-weight:600}
+.metric-value{font-size:2rem;font-weight:700;color:var(--navy);margin-top:4px}
+.filter-label{font-size:.82rem;font-weight:700;color:#526176;margin-bottom:6px}
+.form-select,.form-control{border-color:#d8e0ea}
+.chart-wrap{height:300px;position:relative}
+.table-wrap{max-height:650px;overflow:auto;border-radius:10px}
+table{font-size:.83rem;white-space:normal}
+thead th{position:sticky;top:0;background:#eaf0f7!important;color:#233b5b;z-index:2;vertical-align:middle}
+td{vertical-align:top;min-width:90px}
+td.condition{min-width:280px}
+.status-pill{display:inline-block;border-radius:20px;padding:3px 9px;font-weight:700;font-size:.75rem}
+.open{background:#fff0d9;color:#986000}.closed{background:#dff3e7;color:#17643a}
+.empty{color:#718096;text-align:center;padding:28px!important}
+@media(max-width:768px){body{padding:12px}.chart-wrap{height:250px}.page-head{padding:16px}}
+</style>
+</head>
+<body>
+<div class="container-fluid">
+  <div class="page-head">
+    <div><h2>PFS Dashboard</h2><div class="sub">Seguimiento de condiciones y acciones</div></div>
+    <div style="min-width:280px;max-width:440px;width:100%">
+      <input type="file" id="excelFile" accept=".xlsx,.xls" class="form-control">
+      <small class="text-secondary">Carga tu archivo Excel. Se leerá la hoja “PFS”.</small>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <div class="row g-3">
+      <div class="col-12 col-md-6 col-lg-3"><div class="filter-label">ESTATUS</div><select id="estatusFilter" class="form-select"><option value="">Todas las condiciones</option><option value="abierta">Abiertas</option><option value="cerrada">Cerradas</option></select></div>
+      <div class="col-12 col-md-6 col-lg-3"><div class="filter-label">ÁREA RESPONSABLE</div><select id="areaFilter" class="form-select"><option value="">Todas las áreas</option></select></div>
+      <div class="col-12 col-md-6 col-lg-3"><div class="filter-label">RESPONSABLE(S)</div><select id="responsableFilter" class="form-select"><option value="">Todos los responsables</option></select></div>
+      <div class="col-12 col-md-6 col-lg-3"><div class="filter-label">ZONA</div><select id="zonaFilter" class="form-select"><option value="">Todas las zonas</option></select></div>
+      <div class="col-12 col-md-6 col-lg-3"><div class="filter-label">PRIORIDAD</div><select id="prioridadFilter" class="form-select"><option value="">Todas las prioridades</option><option value="1">Prioridad 1</option><option value="2">Prioridad 2</option><option value="3">Prioridad 3</option></select></div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3"><small id="fileInfo" class="text-secondary">Carga un archivo para comenzar.</small><button id="clearFilters" class="btn btn-outline-secondary btn-sm" type="button">Limpiar filtros</button></div>
+  </div></div>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body"><div class="metric-label">TOTAL DE CONDICIONES</div><div class="metric-value" id="totalHallazgos">0</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body"><div class="metric-label">CERRADAS</div><div class="metric-value" id="completados">0</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body"><div class="metric-label">ABIERTAS</div><div class="metric-value" id="abiertos">0</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body"><div class="metric-label">% DE CIERRE</div><div class="metric-value" id="cumplimiento">0%</div></div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6"><div class="card"><div class="card-body"><h6 class="fw-bold mb-3">Condiciones por zona</h6><div class="chart-wrap"><canvas id="zonaChart"></canvas></div></div></div></div>
+    <div class="col-12 col-lg-6"><div class="card"><div class="card-body"><h6 class="fw-bold mb-3">Condiciones por impacto</h6><div class="chart-wrap"><canvas id="impactoChart"></canvas></div></div></div></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="mb-0 fw-bold">Detalle de condiciones</h5><div class="d-flex flex-wrap gap-2"><button id="generateReport" class="btn btn-warning btn-sm fw-bold" type="button">Generar reporte final de junta</button><button id="clearAllHistory" class="btn btn-outline-danger btn-sm" type="button">Borrar todo el historial</button><input id="searchInput" class="form-control form-control-sm" style="max-width:300px" placeholder="Buscar en la tabla..."></div></div>
+    <div class="table-wrap"><table class="table table-striped table-hover table-bordered mb-0" id="hallazgosTable"><thead><tr>
+      <th>Prioridad</th><th>Reportado por</th><th>Zona</th><th>No conformidad / Oportunidad de mejora</th><th>Impacto</th><th>Tipo de solución</th><th>Descripción de la solución</th><th>Área responsable</th><th>Responsable(s)</th><th>Inicio</th><th>Fecha planeada de cumplimiento</th><th>Días de atraso</th><th>Concluido</th><th>Reprogramado</th><th>Status</th><th>Porcentaje</th><th>Observaciones</th><th>Estatus de cierre</th><th>Historial de revisiones</th>
+    </tr></thead><tbody><tr><td colspan="19" class="empty">Carga tu archivo Excel para visualizar las condiciones.</td></tr></tbody></table></div>
+  </div></div>
+</div>
+
+<dialog id="reviewDialog" class="border-0 rounded-3 shadow-lg" style="width:min(760px,94vw);padding:0;max-height:90vh">
+  <div class="p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-3"><div><h5 class="fw-bold mb-1" style="color:#09265f">Historial de revisiones del hallazgo</h5><div class="small text-secondary">Cada registro conserva los datos de la condición al momento de la revisión.</div></div><button type="button" id="closeReview" class="btn-close" aria-label="Cerrar"></button></div>
+    <div id="reviewConditionDetails" class="border rounded-3 p-3 mb-3 bg-light small"></div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h6 class="fw-bold mb-0">Registros anteriores</h6><button type="button" id="clearCurrentHistory" class="btn btn-outline-danger btn-sm">Borrar historial de esta condición</button></div><div id="reviewHistoryList" class="mb-3 mt-2" style="max-height:220px;overflow:auto"></div>
+    <form id="reviewForm"><label for="reviewDate" class="form-label fw-bold">Fecha de revisión</label><input type="date" id="reviewDate" class="form-control mb-3" required><label for="reviewComment" class="form-label fw-bold">Comentario / acuerdos de la junta</label><textarea id="reviewComment" class="form-control mb-3" rows="4" placeholder="Escribe qué se revisó, acuerdos, responsables o próximos pasos..." required></textarea><div class="d-flex justify-content-end gap-2"><button type="button" id="cancelReview" class="btn btn-outline-secondary">Cerrar</button><button type="submit" class="btn btn-warning fw-bold">Guardar revisión</button></div></form>
+    <div class="small text-secondary mt-3">El historial se guarda en el almacenamiento local de este navegador y equipo.</div>
+  </div>
+</dialog>
+<script>
+let allRows=[];
+let zonaChart=null, impactoChart=null;
+const $=id=>document.getElementById(id);
+const headers=['Prioridad','Reportado por:','Zona','No conformidad / Oportunidad de mejora','Impacto','Tipo de solución','Descripción de la solución','Área responsable','Responsable(s)','Inicio','Fecha planeada de cumplimiento','Días de Atraso','Concluido','Reprogramado','Status','Porcentaje','Observaciones'];
+const dateColumns=new Set(['Inicio','Fecha planeada de cumplimiento','Concluido','Reprogramado']);
+const NOTES_STORAGE_KEY='safety_pfs_meeting_comments_v1';
+const HISTORY_STORAGE_KEY='safety_pfs_review_history_v2';
+let activeReviewRow=null;
+function clean(v){return v===null||v===undefined?'':String(v).trim()}
+function normalizedPriority(v){return clean(v).replace(/^prioridad\s*/i,'').trim();}
+function noteKey(row){const raw=headers.map(h=>clean(getCell(row,h))).join('¦');let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}return 'pfs_'+(hash>>>0).toString(16);}
+function getMeetingNotes(){try{return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY)||'{}')}catch(e){return {}}}
+function getReviewHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)||'{}')}catch(e){return {}}}
+function saveReviewHistory(data){try{localStorage.setItem(HISTORY_STORAGE_KEY,JSON.stringify(data));return true}catch(e){alert('No fue posible guardar el historial. El almacenamiento local del navegador podría estar lleno.');return false}}
+function snapshotRow(row){const data={};headers.forEach(h=>{const v=getCell(row,h);data[h]=dateColumns.has(h)?dateValue(v):clean(v)});return data}
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function formatISODate(v){if(!v)return '';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
+function dateValue(v){
+  if(v===null||v===undefined||v==='') return '';
+  if(v instanceof Date && !isNaN(v)) return v.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(typeof v==='number' && v>15000 && v<90000){const d=XLSX.SSF.parse_date_code(v);if(d)return `${String(d.d).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${d.y}`;}
+  const s=String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m}/${y}`;}
+  return s;
+}
+function getCell(row,key){return row[key]===undefined?'':row[key]}
+function isClosed(row){const v=getCell(row,'Concluido');return v!==null && v!==undefined && String(v).trim()!==''}
+function addOptions(id,values,firstLabel){const el=$(id);el.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=firstLabel;el.appendChild(first);[...new Set(values.map(clean).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)});}
+function loadExcel(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{try{
+  const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
+  const sheet=wb.Sheets['PFS'];if(!sheet)throw new Error('No se encontró la hoja llamada PFS.');
+  // La fila 6 contiene los encabezados; range:5 comienza la lectura en esa fila.
+  const parsed=XLSX.utils.sheet_to_json(sheet,{range:5,defval:'',raw:true});
+  allRows=parsed.filter(r=>clean(r['No conformidad / Oportunidad de mejora'])!=='' || clean(r['Zona'])!=='' || clean(r['Área responsable'])!=='');
+  if(!allRows.length)throw new Error('No se encontraron condiciones debajo de los encabezados de la hoja PFS.');
+  addOptions('areaFilter',allRows.map(r=>r['Área responsable']),'Todas las áreas');
+  addOptions('responsableFilter',allRows.map(r=>r['Responsable(s)']),'Todos los responsables');
+  addOptions('zonaFilter',allRows.map(r=>r['Zona']),'Todas las zonas');
+  $('fileInfo').textContent=`Archivo: ${file.name} · ${allRows.length.toLocaleString('es-MX')} condiciones leídas`;
+  renderDashboard();
+ }catch(err){alert(err.message);}};
+ reader.readAsArrayBuffer(file);
+}
+function filteredRows(){
+ const status=$('estatusFilter').value,area=$('areaFilter').value,responsable=$('responsableFilter').value,zona=$('zonaFilter').value,prioridad=$('prioridadFilter').value;
+ const search=$('searchInput').value.trim().toLocaleLowerCase('es');
+ return allRows.filter(r=>{
+  if(status==='cerrada'&&!isClosed(r))return false;
+  if(status==='abierta'&&isClosed(r))return false;
+  if(area&&clean(r['Área responsable'])!==area)return false;
+  if(responsable&&clean(r['Responsable(s)'])!==responsable)return false;
+  if(zona&&clean(r['Zona'])!==zona)return false;
+  if(prioridad&&normalizedPriority(r['Prioridad'])!==prioridad)return false;
+  if(search&&!headers.some(h=>{const v=getCell(r,h);return (dateColumns.has(h)?dateValue(v):String(v??'')).toLocaleLowerCase('es').includes(search)}))return false;
+  return true;
+ });
+}
+function renderDashboard(){
+ const rows=filteredRows(),closed=rows.filter(isClosed).length,opened=rows.length-closed;
+ $('totalHallazgos').textContent=rows.length.toLocaleString('es-MX');$('completados').textContent=closed.toLocaleString('es-MX');$('abiertos').textContent=opened.toLocaleString('es-MX');$('cumplimiento').textContent=(rows.length?closed/rows.length*100:0).toFixed(1)+'%';
+ renderCharts(rows);renderTable(rows);
+}
+function renderCharts(rows){
+ const countBy=key=>{const out={};rows.forEach(r=>{const k=clean(r[key])||'Sin dato';out[k]=(out[k]||0)+1});return out};
+ const z=countBy('Zona'),i=countBy('Impacto');
+ if(zonaChart)zonaChart.destroy();if(impactoChart)impactoChart.destroy();
+ zonaChart=new Chart($('zonaChart'),{type:'doughnut',data:{labels:Object.keys(z),datasets:[{data:Object.values(z)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+ impactoChart=new Chart($('impactoChart'),{type:'pie',data:{labels:Object.keys(i),datasets:[{data:Object.values(i)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTable(rows){
+ const tbody=document.querySelector('#hallazgosTable tbody');
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="19" class="empty">No hay condiciones que coincidan con los filtros seleccionados.</td></tr>';return;}
+ tbody.innerHTML=rows.map(r=>{
+  const cells=headers.map(h=>{let v=getCell(r,h);if(dateColumns.has(h))v=dateValue(v);else if(h==='Porcentaje'&&typeof v==='number')v=(v*100).toFixed(0)+'%';return `<td class="${h==='No conformidad / Oportunidad de mejora'?'condition':''}">${esc(v)}</td>`}).join('');
+  const closed=isClosed(r),key=noteKey(r),history=getReviewHistory()[key]||[];
+  return `<tr>${cells}<td style="min-width:190px"><button type="button" class="btn btn-sm btn-outline-primary open-review" data-review-key="${key}">Ver / agregar revisión</button><div class="small text-secondary mt-1">${history.length} registro(s)</div></td></tr>`;
+ }).join('');
+}
+function openReview(key,row){
+ activeReviewRow={key,row};
+ const snapshot=snapshotRow(row);
+ $('reviewConditionDetails').innerHTML=`<div class="fw-bold mb-2">${esc(snapshot['No conformidad / Oportunidad de mejora']||'Hallazgo sin descripción')}</div><div class="row g-2">${headers.map(h=>`<div class="col-12 col-md-6"><span class="text-secondary">${esc(h)}:</span> <strong>${esc(snapshot[h]||'—')}</strong></div>`).join('')}</div>`;
+ renderReviewHistory(key);
+ $('reviewDate').value=todayISO();$('reviewComment').value='';
+ $('reviewDialog').showModal();
+}
+function renderReviewHistory(key){
+  const items=getReviewHistory()[key]||[];
+  $('reviewHistoryList').innerHTML=items.length?items.slice().reverse().map((item,i)=>{
+    const originalIndex=items.length-1-i;
+    return `<div class="border rounded-3 p-3 mb-2"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2"><div><strong>${esc(formatISODate(item.reviewDate)||item.reviewDate||'Fecha no indicada')}</strong><div class="small text-secondary">Revisión ${items.length-i}</div></div><button type="button" class="btn btn-outline-danger btn-sm delete-review" data-history-index="${originalIndex}">Eliminar registro</button></div><div class="mt-2" style="white-space:pre-wrap">${esc(item.comment)}</div><details class="mt-2"><summary class="small text-primary">Ver datos guardados de la condición</summary><div class="small mt-2">${Object.entries(item.condition||{}).map(([k,v])=>`<div><strong>${esc(k)}:</strong> ${esc(v||'—')}</div>`).join('')}</div></details></div>`;
+  }).join(''):'<div class="text-secondary small border rounded-3 p-3">Todavía no hay revisiones registradas para este hallazgo.</div>';
+}
+$('reviewHistoryList').addEventListener('click',event=>{
+  const btn=event.target.closest('.delete-review');
+  if(!btn||!activeReviewRow)return;
+  const index=Number(btn.dataset.historyIndex);
+  if(!Number.isInteger(index)||index<0)return;
+  if(!confirm('¿Eliminar este registro de revisión? Esta acción no se puede deshacer.'))return;
+  const data=getReviewHistory(),items=data[activeReviewRow.key]||[];
+  items.splice(index,1);
+  if(items.length)data[activeReviewRow.key]=items;else delete data[activeReviewRow.key];
+  if(saveReviewHistory(data)){renderReviewHistory(activeReviewRow.key);renderDashboard();}
+});
+$('clearCurrentHistory').addEventListener('click',()=>{
+  if(!activeReviewRow)return;
+  if(!confirm('¿Borrar todo el historial de revisiones de esta condición? Esta acción no se puede deshacer.'))return;
+  const data=getReviewHistory();delete data[activeReviewRow.key];
+  if(saveReviewHistory(data)){renderReviewHistory(activeReviewRow.key);renderDashboard();}
+});
+$('clearAllHistory').addEventListener('click',()=>{
+  const data=getReviewHistory();
+  const count=Object.values(data).reduce((sum,items)=>sum+(Array.isArray(items)?items.length:0),0);
+  if(!count){alert('No hay registros en el historial para borrar.');return;}
+  if(!confirm(`¿Borrar los ${count} registros de revisión de todas las condiciones? Esta acción no se puede deshacer.`))return;
+  if(saveReviewHistory({})){
+    if(activeReviewRow)renderReviewHistory(activeReviewRow.key);
+    renderDashboard();
+    alert('Se borró todo el historial de revisiones guardado en este navegador.');
+  }
+});
+$('reviewForm').addEventListener('submit',event=>{
+ event.preventDefault();if(!activeReviewRow)return;
+ const data=getReviewHistory(),key=activeReviewRow.key;data[key]=data[key]||[];
+ data[key].push({reviewDate:$('reviewDate').value,comment:$('reviewComment').value.trim(),savedAt:new Date().toISOString(),condition:snapshotRow(activeReviewRow.row)});
+ if(saveReviewHistory(data)){renderReviewHistory(key);$('reviewComment').value='';renderDashboard();}
+});
+function generateFinalReport(){
+ if(!allRows.length){alert('Primero carga el archivo Excel del PFS.');return;}
+ const history=getReviewHistory();
+ const escHtml=esc;
+ const reportColumns=[...headers.slice(0,10),'Status'];
+ // El reporte ignora los filtros del dashboard e incluye solo hallazgos con comentarios guardados.
+ const rows=allRows.filter(r=>{const items=history[noteKey(r)]||[];return items.some(it=>clean(it.comment)!=='');});
+ const detailRows=rows.map((r,idx)=>{const key=noteKey(r),items=(history[key]||[]).filter(it=>clean(it.comment)!=='');const snapshot=snapshotRow(r);return `<section class="finding"><h2>Hallazgo ${idx+1}: ${escHtml(snapshot['No conformidad / Oportunidad de mejora']||'Sin descripción')}</h2><table><tbody>${reportColumns.map(h=>`<tr><th>${escHtml(h)}</th><td>${escHtml(snapshot[h]||'—')}</td></tr>`).join('')}</tbody></table><h3>Comentarios y acuerdos de junta</h3>${items.map((it,n)=>`<article class="review"><strong>${escHtml(formatISODate(it.reviewDate)||it.reviewDate||'Fecha no indicada')}</strong><p>${escHtml(it.comment).replace(/\n/g,'<br>')}</p></article>`).join('')}</section>`}).join('');
+ const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del reporte. Permite las ventanas emergentes para este archivo e inténtalo de nuevo.');return;}
+ w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Reporte final de junta PFS</title><style>body{font:12px Arial,sans-serif;color:#243247;margin:28px}h1{color:#09265f;margin-bottom:4px}h2{font-size:16px;color:#09265f;margin:0 0 8px}h3{font-size:14px;color:#09265f;margin:14px 0 6px}.meta{color:#66758a;margin-bottom:20px}.finding{page-break-inside:avoid;border-top:3px solid #f47721;padding:14px 0;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}th,td{border:1px solid #d7dfeb;padding:5px;text-align:left;vertical-align:top}th{background:#edf2f8;width:27%}.review{border:1px solid #d7dfeb;border-left:4px solid #f47721;padding:9px;margin:8px 0;page-break-inside:avoid}.review p{white-space:pre-wrap}.intro{background:#f3f6fb;padding:12px;border-radius:6px;margin:16px 0}@media print{body{margin:14mm}.finding{page-break-inside:auto}.review{page-break-inside:avoid}}@media screen{body{max-width:1100px;margin:28px auto}.printbar{position:sticky;top:0;background:white;padding:10px 0;border-bottom:1px solid #ddd}} </style></head><body><div class="printbar"><button onclick="window.print()">Imprimir / Guardar como PDF</button></div><h1>Reporte de junta – PFS</h1><div class="meta">Fecha de generación: ${escHtml(new Date().toLocaleDateString('es-MX'))} · Hallazgos con comentarios: ${rows.length}</div><div class="intro">Este es el reporte de la junta que se tuvo y el PFS con los comentarios y acuerdos agregados durante la revisión de las condiciones.</div>${detailRows||'<p>No hay hallazgos con comentarios de junta registrados.</p>'}<script>window.onload=()=>{};<\/script></body></html>`);
+ w.document.close();
+}
+$('generateReport').addEventListener('click',generateFinalReport);
+document.querySelector('#hallazgosTable tbody').addEventListener('click',event=>{const btn=event.target.closest('.open-review');if(!btn)return;const row=filteredRows().find(r=>noteKey(r)===btn.dataset.reviewKey);if(row)openReview(btn.dataset.reviewKey,row)});
+$('closeReview').addEventListener('click',()=>$('reviewDialog').close());$('cancelReview').addEventListener('click',()=>$('reviewDialog').close());
+$('excelFile').addEventListener('change',loadExcel);
+['estatusFilter','areaFilter','responsableFilter','zonaFilter','prioridadFilter','searchInput'].forEach(id=>$(id).addEventListener('input',renderDashboard));
+document.querySelector('#hallazgosTable tbody').addEventListener('input',event=>{if(event.target.classList.contains('meeting-note'))saveMeetingNote(event.target.dataset.noteKey,event.target.value)});
+$('clearFilters').addEventListener('click',()=>{['estatusFilter','areaFilter','responsableFilter','zonaFilter','prioridadFilter','searchInput'].forEach(id=>$(id).value='');renderDashboard()});
+</script>
+</body>
+</html>
